@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dobro&Zlo</title>
+<style>
+body {
+  font-family: 'Roboto Mono', monospace;
+  text-align: center;
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color: #00fff0;
+  margin: 0; padding: 40px 20px;
+  overflow: hidden;
+}
+h1 { font-size: 3em; margin-bottom: 30px; text-shadow:0 0 15px #00fff0,0 0 30px #00e6e6; }
+#emoji { font-size:7em; margin:20px 0; transition:transform 0.3s; text-shadow:0 0 15px #ff6fff,0 0 30px #ff33ff; }
+#emoji.animate { transform:scale(1.5) rotate(10deg); }
+.counter { display:inline-block; background:rgba(0,255,240,0.15); padding:20px 35px; border-radius:20px; margin:0 20px; font-size:1.5em; color:#00fff0; box-shadow:0 0 15px rgba(0,255,240,0.5),0 0 30px rgba(0,255,240,0.3); transition:transform 0.3s; }
+.counter:hover { transform:scale(1.1); }
+.button { font-size:1.2em; padding:12px 30px; margin:15px; border-radius:25px; border:2px solid #00fff0; cursor:pointer; background:rgba(0,0,0,0.2); color:#00fff0; transition:all 0.3s ease; }
+.button:hover { background: rgba(0,255,240,0.2); box-shadow:0 0 25px #00fff0,0 0 50px #00e6e6; transform:translateY(-5px) scale(1.05); }
+
+#nicknameDiv { margin-top:100px; }
+#nicknameDiv input { font-size:1.2em; padding:10px; margin:10px 0; border-radius:12px; border:1px solid #00fff0; background:rgba(0,0,0,0.2); color:#00fff0; text-align:center; }
+#nicknameDiv button { font-size:1.2em; padding:10px 25px; border-radius:15px; border:2px solid #00fff0; background-color: rgba(0,0,0,0.2); color:#00fff0; cursor:pointer; margin-top:10px; }
+
+#blackHole {
+  position:fixed; top:50%; left:50%; width:50px; height:50px;
+  background: radial-gradient(circle,#000 0%,transparent 70%);
+  border-radius:50%; transform:translate(-50%,-50%);
+  z-index:1000; opacity:0;
+}
+.expand { animation: expandHole 3s forwards; }
+@keyframes expandHole { 0%{width:50px;height:50px;} 100%{width:2000px;height:2000px;} }
+
+#fadeScreen { position:fixed; top:0; left:0; width:100%; height:100%; background:#000; color:#00fff0; z-index:1001; display:flex; justify-content:center; align-items:center; flex-direction:column; font-size:2em; text-shadow:0 0 10px #00fff0,0 0 20px #00e6e6; opacity:0; transition:opacity 0.5s ease; }
+
+.futuristicText { animation: blink 1s infinite; }
+@keyframes blink { 0%,50%,100%{opacity:1;}25%,75%{opacity:0.2;} }
+
+.pulse { animation:pulse 1s infinite; }
+@keyframes pulse { 0%{text-shadow:0 0 10px #ff6fff,0 0 20px #ff33ff;transform:scale(1);}50%{text-shadow:0 0 25px #ff6fff,0 0 50px #ff33ff;transform:scale(1.2);}100%{text-shadow:0 0 10px #ff6fff,0 0 20px #ff33ff;transform:scale(1);} }
+
+#appDiv { display:none; position:relative; z-index:10; }
+</style>
+</head>
+<body>
+
+<div id="nicknameDiv">
+<h2>Zadej svou přezdívku</h2>
+<input type="text" id="nicknameInput" placeholder="Přezdívka"><br>
+<button id="startBtn">Start</button>
+</div>
+
+<div id="blackHole"></div>
+<div id="fadeScreen"><div id="fadeText"></div></div>
+
+<div id="appDiv">
+<h1>Dobro&Zlo - <span id="userNickname"></span></h1>
+<div id="emoji" class="pulse">🙂</div>
+<div>
+<div class="counter">Dobré skutky: <span id="goodCount">0</span></div>
+<div class="counter">Špatné věci: <span id="badCount">0</span></div>
+</div>
+<div>
+<button class="button" id="goodBtn">Dobrý skutek</button>
+<button class="button" id="badBtn">Špatná věc</button>
+</div>
+<div id="summary"></div>
+<button class="button" id="resetBtn">Resetovat počítadlo</button>
+</div>
+
+<script>
+const goodEmojis=["🍬","🍭","😊"];
+const badEmojis=["😡","👿","🥔"];
+let goodCount=parseInt(localStorage.getItem('goodCount'))||0;
+let badCount=parseInt(localStorage.getItem('badCount'))||0;
+let userNick=localStorage.getItem('nickname')||'';
+
+const startBtn=document.getElementById("startBtn");
+const nicknameInput=document.getElementById("nicknameInput");
+const nicknameDiv=document.getElementById("nicknameDiv");
+const blackHole=document.getElementById("blackHole");
+const fadeScreen=document.getElementById("fadeScreen");
+const fadeText=document.getElementById("fadeText");
+const appDiv=document.getElementById("appDiv");
+const userNicknameSpan=document.getElementById("userNickname");
+const emojiDiv=document.getElementById("emoji");
+const goodSpan=document.getElementById("goodCount");
+const badSpan=document.getElementById("badCount");
+
+function updateCounts(){
+  goodSpan.textContent=goodCount;
+  badSpan.textContent=badCount;
+  localStorage.setItem('goodCount',goodCount);
+  localStorage.setItem('badCount',badCount);
+}
+function animateEmoji(){emojiDiv.classList.add("animate"); setTimeout(()=>emojiDiv.classList.remove("animate"),300);}
+document.getElementById("goodBtn").onclick=()=>{
+  goodCount++; emojiDiv.textContent=goodEmojis[Math.floor(Math.random()*goodEmojis.length)]; animateEmoji(); updateCounts();
+}
+document.getElementById("badBtn").onclick=()=>{
+  badCount++; emojiDiv.textContent=badEmojis[Math.floor(Math.random()*badEmojis.length)]; animateEmoji(); updateCounts();
+}
+document.getElementById("resetBtn").onclick=()=>{
+  goodCount=0; badCount=0; emojiDiv.textContent="🙂"; updateCounts();
+}
+
+if(userNick){ nicknameDiv.style.display='none'; userNicknameSpan.textContent=userNick; appDiv.style.display='block'; updateCounts(); }
+
+startBtn.onclick=()=>{
+  let nick=nicknameInput.value.trim();
+  if(!nick){ alert("Zadej přezdívku!"); return; }
+  userNick=nick; localStorage.setItem('nickname',nick); userNicknameSpan.textContent=nick;
+  nicknameDiv.style.display='none';
+
+  blackHole.style.opacity='1';
+  blackHole.classList.add('expand');
+
+  setTimeout(()=>{
+    blackHole.style.display='none';
+    fadeScreen.style.opacity='1';
+    showFadeTexts();
+  },3000);
+}
+
+function showFadeTexts(){
+  const texts=[
+    "Víš kolik dobrých a špatných věcí během týdne uděláš?",
+    "Teď se to dozvíš.",
+    "Na konci týdne ti udělám o všem přehled, a dostaneš úkol"
+  ];
+  let i=0;
+  function nextText(){
+    if(i>=texts.length){ fadeScreen.style
